@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEO Intelligence Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --card-color: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --accent-color: #4f46e5;
+        }
+
+        html.dark {
+            --bg-color: #0f172a;
+            --card-color: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .dashboard-card {
+            background-color: var(--card-color);
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .chart-container {
+            position: relative; flex-grow: 1; min-height: 250px;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--card-color); }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px;}
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-20 bg-opacity-50 bg-slate-900 p-4 flex flex-col items-center justify-between border-r" style="background-color: var(--card-color); border-color: var(--border-color);">
+        <div class="flex flex-col items-center">
+            <div class="bg-indigo-600 p-2 rounded-lg mb-2">
+                 <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M5 3h14a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-4v10a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V9H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+                </svg>
+            </div>
+            <div class="text-xs font-bold text-center" style="color: var(--text-secondary);">The<br>Trailblazers</div>
+        </div>
+        <div class="text-xs font-bold" style="color: var(--text-secondary);">AEO</div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 lg:p-8 overflow-y-auto">
+        <header class="mb-8 flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-extrabold">AEO Intelligence Hub</h1>
+                <p class="mt-1" style="color: var(--text-secondary);">Insights from the Trailblazers AEO Submission</p>
+            </div>
+            <div class="flex items-center gap-4">
+                 <select id="company-select" class="bg-opacity-50 border text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5" style="background-color: var(--card-color); border-color: var(--border-color); color: var(--text-primary);">
+                    <option value="All">All Companies</option>
+                    <option value="Neeyamo">Neeyamo</option>
+                    <option value="Deel">Deel</option>
+                    <option value="Remote">Remote</option>
+                    <option value="Papaya Global">Papaya Global</option>
+                    <option value="ADP">ADP</option>
+                </select>
+                <button id="theme-toggle" class="p-2 rounded-lg" style="background-color: var(--card-color); border: 1px solid var(--border-color);">
+                    <!-- Sun icon -->
+                    <svg id="theme-toggle-light-icon" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 7.072l.707-.707a1 1 0 10-1.414-1.414l-.707.707a1 1 0 001.414 1.414zM3 11a1 1 0 100-2H2a1 1 0 100 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+                    <!-- Moon icon -->
+                    <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 dashboard-card">
+                <h2 class="text-lg font-semibold">Share of Voice vs. Qualified Leads by Company</h2>
+                <div class="chart-container"><canvas id="sovLeadsChart"></canvas></div>
+            </div>
+            <div class="dashboard-card">
+                <h2 class="text-lg font-semibold">Market Share by Share of Voice</h2>
+                <div class="chart-container"><canvas id="marketShareChart"></canvas></div>
+            </div>
+            <div class="dashboard-card">
+                <h2 class="text-lg font-semibold">Content Pieces & AEO-Optimized by Company</h2>
+                <div class="chart-container"><canvas id="contentPiecesChart"></canvas></div>
+            </div>
+            <div class="lg:col-span-2 dashboard-card">
+                <h2 class="text-lg font-semibold">ROI Breakeven by Scenario</h2>
+                <div class="chart-container"><canvas id="roiChart"></canvas></div>
+            </div>
+             <div class="dashboard-card">
+                <h2 class="text-lg font-semibold">Quarterly and Monthly Citations per Company</h2>
+                <div class="chart-container"><canvas id="citationsChart"></canvas></div>
+            </div>
+            <div class="lg:col-span-3 dashboard-card">
+                 <h2 class="text-lg font-semibold">AI Visibility Scorecard (By Platform)</h2>
+                 <div id="ai-visibility-table" class="flex-grow flex items-center justify-center overflow-x-auto"></div>
+                 <div class="border-t mt-4 pt-4" style="border-color: var(--border-color);">
+                    <h3 class="text-md font-semibold text-center mb-2" style="color: var(--text-secondary);">Visual Comparison</h3>
+                    <div class="chart-container" style="min-height: 300px;"><canvas id="aiVisibilityChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // --- Central Data Store (from submission PDF) ---
+    const SUBMISSION_DATA = {
+        sovLeads: {
+            'Deel': { sov: 3.5, leads: 18 }, 'Remote': { sov: 2.9, leads: 14 },
+            'Papaya Global': { sov: 2.2, leads: 10 }, 'Neeyamo': { sov: 1.7, leads: 12 },
+            'ADP': { sov: 1.6, leads: 11 }
+        },
+        content: {
+            'ADP': { pieces: 215, aeo: 28 }, 'Deel': { pieces: 150, aeo: 50 },
+            'Remote': { pieces: 118, aeo: 40 }, 'Neeyamo': { pieces: 112, aeo: 32 },
+            'Papaya Global': { pieces: 105, aeo: 30 }
+        },
+        citations: {
+            'Deel': { quarterly: 62, avg: 62.1 }, 'Remote': { quarterly: 44, avg: 44.1 },
+            'Papaya Global': { quarterly: 33, avg: 33 }, 'Neeyamo': { quarterly: 24, avg: 24 },
+            'ADP': { quarterly: 22, avg: 21.9 }
+        },
+        aiVisibility: {
+            platforms: ['ChatGPT', 'Perplexity', 'Google SGE', 'Bing Copilot'],
+            scores: {
+                'Neeyamo': [12, 13, 13, 12], 'Deel': [20, 19, 18, 18],
+                'Remote': [14, 15, 14, 14], 'Papaya Global': [26, 26, 25, 27],
+                'ADP': [28, 27, 30, 29]
+            }
+        },
+        roi: {
+            optimistic: [-0.58, -0.37, 0.05, 0.26, 0.47, 0.68, 0.89, 1.1, 1.31, 1.52, 1.73],
+            realistic: [-0.9475, -0.895, -0.625, -0.4375, -0.25, 0.0, 0.125],
+            pessimistic: [-1, -0.9, -0.8, -0.7, -0.6, -0.5, -0.4, -0.3, -0.2, -0.1, 0]
+        }
+    };
+    const companies = Object.keys(SUBMISSION_DATA.sovLeads);
+
+    // --- Theming & Colors ---
+    const baseColors = {
+        light: ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'],
+        dark: ['#818cf8', '#34d399', '#fbbf24', '#f87171', '#c4b5fd']
+    };
+    const companyColorMap = companies.reduce((acc, company, index) => {
+        acc[company] = {
+            light: baseColors.light[index % baseColors.light.length],
+            dark: baseColors.dark[index % baseColors.dark.length]
+        };
+        return acc;
+    }, {});
+    
+    let currentTheme = 'light';
+    const chartInstances = {};
+    
+    const applyTheme = (isDark) => {
+        currentTheme = isDark ? 'dark' : 'light';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.getElementById('theme-toggle-dark-icon').classList.toggle('hidden', !isDark);
+        document.getElementById('theme-toggle-light-icon').classList.toggle('hidden', isDark);
+        
+        const style = getComputedStyle(document.body);
+        Chart.defaults.color = style.getPropertyValue('--text-secondary');
+        Chart.defaults.borderColor = style.getPropertyValue('--border-color');
+
+        Object.values(chartInstances).forEach(chart => chart.destroy());
+        createAllCharts();
+        updateDashboard(document.getElementById('company-select').value);
+    };
+
+    const getColor = (company) => companyColorMap[company][currentTheme];
+    const getColors = (companyList) => companyList.map(c => getColor(c));
+
+    // --- Chart Creation ---
+    const createAllCharts = () => {
+        createSovLeadsChart();
+        createMarketShareChart();
+        createContentPiecesChart();
+        createCitationsChart();
+        createRoiChart();
+        createAiVisibilityChart();
+    };
+
+    const createSovLeadsChart = () => {
+        const ctx = document.getElementById('sovLeadsChart').getContext('2d');
+        chartInstances.sovLeads = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: companies,
+                datasets: [
+                    { label: 'Share of Voice (%)', yAxisID: 'y_sov', data: companies.map(c => SUBMISSION_DATA.sovLeads[c].sov), backgroundColor: getColors(companies) },
+                    { type: 'line', label: 'Monthly Qualified Leads', yAxisID: 'y_leads', data: companies.map(c => SUBMISSION_DATA.sovLeads[c].leads), tension: 0.1, fill: false, borderColor: currentTheme === 'light' ? '#0f172a' : '#f1f5f9' }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y_sov: { position: 'left', title: { display: true, text: 'Share of Voice (%)' } }, y_leads: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Qualified Leads' } } } }
+        });
+    };
+    
+    const createMarketShareChart = () => {
+        const ctx = document.getElementById('marketShareChart').getContext('2d');
+        chartInstances.marketShare = new Chart(ctx, {
+            type: 'doughnut',
+            data: { labels: companies, datasets: [{ data: companies.map(c => SUBMISSION_DATA.sovLeads[c].sov), backgroundColor: getColors(companies) }] },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false, 
+                cutout: '50%', 
+                plugins: { 
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                let label = tooltipItem.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                label += tooltipItem.formattedValue + '%';
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    };
+
+    const createContentPiecesChart = () => {
+        const ctx = document.getElementById('contentPiecesChart').getContext('2d');
+        chartInstances.contentPieces = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(SUBMISSION_DATA.content),
+                datasets: [
+                    { label: 'Total Pieces', data: Object.values(SUBMISSION_DATA.content).map(d => d.pieces), backgroundColor: currentTheme === 'light' ? '#a5b4fc' : '#4f46e5' },
+                    { label: 'AEO-Optimized', data: Object.values(SUBMISSION_DATA.content).map(d => d.aeo), backgroundColor: currentTheme === 'light' ? '#4f46e5' : '#a5b4fc' }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true }}}
+        });
+    };
+    
+    const createCitationsChart = () => {
+        const ctx = document.getElementById('citationsChart').getContext('2d');
+        chartInstances.citations = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: companies,
+                datasets: [
+                    { label: 'Quarterly Citations', data: companies.map(c => SUBMISSION_DATA.citations[c].quarterly), backgroundColor: currentTheme === 'light' ? '#a5b4fc' : '#4f46e5' },
+                    { label: 'Avg Citations/Quarter', data: companies.map(c => SUBMISSION_DATA.citations[c].avg), backgroundColor: currentTheme === 'light' ? '#4f46e5' : '#a5b4fc' }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false } }, y: { beginAtZero: true } }, plugins: { legend: { position: 'bottom' } } }
+        });
+    };
+    
+     const createRoiChart = () => {
+        const ctx = document.getElementById('roiChart').getContext('2d');
+        chartInstances.roi = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 12}, (_, i) => `M${i+1}`),
+                datasets: [
+                    { label: 'Optimistic', data: SUBMISSION_DATA.roi.optimistic, fill: false, tension: 0.1, borderColor: baseColors[currentTheme][1] },
+                    { label: 'Realistic', data: SUBMISSION_DATA.roi.realistic, fill: false, tension: 0.1, borderColor: baseColors[currentTheme][0] },
+                    { label: 'Pessimistic', data: SUBMISSION_DATA.roi.pessimistic, fill: false, tension: 0.1, borderColor: baseColors[currentTheme][3] }
+                ]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false, 
+                plugins: { 
+                    legend: { position: 'bottom' }
+                },
+                scales: {
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'ROI'
+                        }
+                    }
+                }
+            }
+        });
+    };
+    
+    const createAiVisibilityChart = () => {
+        const ctx = document.getElementById('aiVisibilityChart').getContext('2d');
+        chartInstances.aiVisibility = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: SUBMISSION_DATA.aiVisibility.platforms,
+                datasets: companies.map(company => ({
+                    label: company,
+                    data: SUBMISSION_DATA.aiVisibility.scores[company],
+                    backgroundColor: getColor(company)
+                }))
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { title: { display: true, text: 'Visibility Score (%)' } } } }
+        });
+    };
+
+    const renderAIVisibilityTable = (selectedCompany = 'All') => {
+        const isAll = selectedCompany === 'All';
+        const { platforms, scores } = SUBMISSION_DATA.aiVisibility;
+        let tableHTML = `<table class="w-full text-sm text-left">
+            <thead style="color: var(--text-secondary);">
+                <tr>
+                    <th scope="col" class="px-6 py-3">Platform</th>
+                    ${companies.filter(c => isAll || c === selectedCompany).map(c => `<th scope="col" class="px-6 py-3 text-center">${c}</th>`).join('')}
+                </tr>
+            </thead>
+            <tbody>`;
+        platforms.forEach((platform, pIndex) => {
+            tableHTML += `<tr style="border-top: 1px solid var(--border-color);">
+                <th scope="row" class="px-6 py-4 font-medium whitespace-nowrap">${platform}</th>
+                ${companies.filter(c => isAll || c === selectedCompany).map(c => `<td class="px-6 py-4 text-center">${scores[c][pIndex]}%</td>`).join('')}
+            </tr>`;
+        });
+        tableHTML += '</tbody></table>';
+        document.getElementById('ai-visibility-table').innerHTML = tableHTML;
+    };
+
+    // --- Update/Filter function ---
+    const updateDashboard = (selectedCompany) => {
+        const isAll = selectedCompany === 'All';
+        const transparentColor = 'rgba(128, 128, 128, 0.2)';
+
+        // Sov vs Leads
+        chartInstances.sovLeads.data.datasets[0].backgroundColor = companies.map(c => isAll || c === selectedCompany ? getColor(c) : transparentColor);
+        chartInstances.sovLeads.update();
+
+        // Market Share
+        chartInstances.marketShare.data.datasets[0].backgroundColor = companies.map(c => isAll || c === selectedCompany ? getColor(c) : transparentColor);
+        chartInstances.marketShare.data.datasets[0].offset = companies.map(c => c === selectedCompany ? 15 : 0);
+        chartInstances.marketShare.update();
+        
+        // Citations (Grouped Bar)
+        chartInstances.citations.data.datasets.forEach(dataset => {
+            dataset.backgroundColor = isAll || selectedCompany === 'All' 
+                ? dataset.label.includes('Quarterly') ? (currentTheme === 'light' ? '#a5b4fc' : '#4f46e5') : (currentTheme === 'light' ? '#4f46e5' : '#a5b4fc')
+                : transparentColor;
+        });
+        if (!isAll) { // Highlight the selected company's bars
+            const companyIndex = companies.indexOf(selectedCompany);
+            if (companyIndex > -1) {
+                chartInstances.citations.data.datasets[0].backgroundColor = companies.map((c, i) => i === companyIndex ? (currentTheme === 'light' ? '#a5b4fc' : '#4f46e5') : transparentColor);
+                chartInstances.citations.data.datasets[1].backgroundColor = companies.map((c, i) => i === companyIndex ? (currentTheme === 'light' ? '#4f46e5' : '#a5b4fc') : transparentColor);
+            }
+        }
+        chartInstances.citations.update();
+        
+        // AI Table & Visual
+        renderAIVisibilityTable(selectedCompany);
+        chartInstances.aiVisibility.data.datasets.forEach(dataset => {
+            dataset.hidden = !(isAll || dataset.label === selectedCompany);
+        });
+        chartInstances.aiVisibility.update();
+    };
+
+
+    // --- Initial Setup ---
+    const init = () => {
+        // Theme toggle logic
+        const toggle = document.getElementById('theme-toggle');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        let isDark = localStorage.getItem('theme') === 'dark' || (localStorage.getItem('theme') === null && prefersDark);
+        
+        toggle.addEventListener('click', () => {
+            isDark = !isDark;
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            applyTheme(isDark);
+        });
+
+        // Filter logic
+        document.getElementById('company-select').addEventListener('change', (e) => {
+            updateDashboard(e.target.value);
+        });
+
+        // Initial render
+        applyTheme(isDark);
+    };
+
+    init();
+});
+</script>
+</body>
+</html>
+
